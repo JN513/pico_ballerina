@@ -23,11 +23,20 @@ add_executable(pico_ballerina
     )
 
 # pull in common dependencies
-target_link_libraries(pico_ballerina pico_stdlib pico_audio_32b pico_audio_i2s_32b FreeRTOS-Kernel-Heap4 )
+target_link_libraries(pico_ballerina PUBLIC
+    pico_stdlib
+    pico_multicore
+    pico_audio_32b
+    pico_audio_i2s_32b
+    FreeRTOS-Kernel
+    FreeRTOS-Kernel-Heap4
+)
 
 target_include_directories(pico_audio_i2s_32b INTERFACE
     ${CMAKE_CURRENT_LIST_DIR}/src/include
     src/
+    lib/FreeRTOS-Kernel/include
+    lib/FreeRTOS-Kernel/portable/ThirdParty/GCC/RP2040/include
 )
 
 pico_enable_stdio_usb(pico_ballerina 1)

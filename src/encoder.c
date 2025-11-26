@@ -1,40 +1,25 @@
 #include "pico/stdlib.h"
 #include "FreeRTOS.h"
-#include "task.h"
 #include "queue.h"
 #include <stdio.h>
 #include <stdint.h>
-#include "semphr.h"
-#include "event_groups.h"
 
+#define ENC_A 3
+#define ENC_B 4
 
-#define ENC_A 3   // CLK
-#define ENC_B 4   // DT
-#define ENC_BTN 5 // BTN
-
-const int8_t quad_table[16] = {
-    0,  // 0000
-    +1, // 0001
-    -1, // 0010
-    0,  // 0013
-    -1, // 0100
-    0,  // 0101
-    0,  // 0110
-    +1, // 0111
-    +1, // 1000
-    0,  // 1001
-    0,  // 1010
-    -1, // 1011
-    0,  // 1100
-    -1, // 1101
-    +1, // 1110
-    0   // 1111
+static const uint32_t debounce_us = 10000;
+static uint32_t last_time = 0;
+volatile int32_t encoder_count = 0;
+extern QueueHandle_t encoderQueue; // criado no main
+volatile uint32_t encoder_seconds = 0;
+static const uint8_t quad_table[16] = {
+    0, +1, -1, 0,
+    -1, 0, 0, +1,
+    +1, 0, 0, -1,
+    0, -1, +1, 0
 };
-
-
 volatile uint8_t prev_state = 0;
 
-// Interrupção dos canais A e B
 void encoder_isr(uint gpio, uint32_t events) {
     uint32_t now = time_us_32();
     if (now - last_time < debounce_us) return;
@@ -47,11 +32,12 @@ void encoder_isr(uint gpio, uint32_t events) {
     uint8_t index = (prev_state << 2) | curr;
     int8_t movement = quad_table[index];
 
-    encoder_count += movement;
+    if (movement > 0) {
+        encoder_count++;
+        encoder_seconds++;   // acumula tempo apenas se avançar
+    }
+
     prev_state = curr;
 
-    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    xQueueSendFromISR(encoderQueue, &encoder_count, &xHigherPriorityTaskWoken);
-
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    xQueueSendFromISR(encoderQueue, &encoder_seconds, NULL);
 }
