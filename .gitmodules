@@ -1,3 +1,6 @@
 [submodule "lib/pico_audio_i2s_32b"]
 	path = lib/pico_audio_i2s_32b
 	url = https://github.com/elehobica/pico_audio_i2s_32b
+[submodule "FreeRTOS-Kernel"]
+	path = lib/FreeRTOS-Kernel
+	url = https://github.com/FreeRTOS/FreeRTOS-Kernel

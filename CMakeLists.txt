@@ -10,20 +10,24 @@ project(pico_ballerina)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
+SET(FREERTOS_KERNEL_PATH ${CMAKE_CURRENT_SOURCE_DIR}/lib/FreeRTOS-Kernel)
+include(${FREERTOS_KERNEL_PATH}/portable/ThirdParty/GCC/RP2040/FreeRTOS_Kernel_import.cmake)
+
 pico_sdk_init()
 
 add_subdirectory(lib/pico_audio_i2s_32b/src/pico_audio_32b pico_audio_32b)
 add_subdirectory(lib/pico_audio_i2s_32b pico_audio_i2s_32b)
-
 add_executable(pico_ballerina
     src/main.c
+    src/encoder.c
     )
 
 # pull in common dependencies
-target_link_libraries(pico_ballerina pico_stdlib pico_audio_32b pico_audio_i2s_32b)
+target_link_libraries(pico_ballerina pico_stdlib pico_audio_32b pico_audio_i2s_32b FreeRTOS-Kernel-Heap4 )
 
 target_include_directories(pico_audio_i2s_32b INTERFACE
     ${CMAKE_CURRENT_LIST_DIR}/src/include
+    src/
 )
 
 pico_enable_stdio_usb(pico_ballerina 1)

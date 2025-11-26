@@ -3,6 +3,12 @@
 #include "pico/audio_i2s.h"
 #include <string.h>
 #include <stdio.h>
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+#include "semphr.h"
+#include "event_groups.h"
+
 
 #define LCK 6 
 #define DIN 7 
